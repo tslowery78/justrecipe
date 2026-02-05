@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JustRecipe - Just the recipe. That's it.</title>
+    <meta name="description" content="Paste any recipe URL and get clean, instant ingredients + steps. No ads, no life stories, no bloat.">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #252525;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --border: #333;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        /* URL Input */
+        .input-section {
+            margin-bottom: 32px;
+        }
+        
+        .url-form {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .url-input {
+            flex: 1;
+            padding: 16px 20px;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .url-input:focus {
+            border-color: var(--accent);
+        }
+        
+        .url-input::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .extract-btn {
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            background: var(--accent);
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        
+        .extract-btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .extract-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .extract-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Recipe Card */
+        .recipe-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .recipe-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .recipe-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        
+        .recipe-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .meta-icon {
+            font-size: 16px;
+        }
+        
+        /* Sections */
+        .section {
+            margin-bottom: 24px;
+        }
+        
+        .section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Ingredients */
+        .ingredients-list {
+            list-style: none;
+        }
+        
+        .ingredient-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .ingredient-item:last-child {
+            border-bottom: none;
+        }
+        
+        .ingredient-item.checked {
+            opacity: 0.5;
+        }
+        
+        .ingredient-item.checked .ingredient-text {
+            text-decoration: line-through;
+        }
+        
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .ingredient-item.checked .checkbox {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        
+        .checkmark {
+            display: none;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .ingredient-item.checked .checkmark {
+            display: block;
+        }
+        
+        .ingredient-text {
+            flex: 1;
+        }
+        
+        /* Steps */
+        .steps-list {
+            list-style: none;
+            counter-reset: step;
+        }
+        
+        .step-item {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .step-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .step-item.completed {
+            opacity: 0.5;
+        }
+        
+        .step-item.completed .step-text {
+            text-decoration: line-through;
+        }
+        
+        .step-number {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            background: var(--bg-tertiary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        .step-item.completed .step-number {
+            background: var(--accent);
+        }
+        
+        .step-text {
+            padding-top: 4px;
+        }
+        
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .action-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        .action-btn.primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        
+        .empty-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        
+        .empty-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .feature {
+            padding: 20px 12px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+        }
+        
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .feature-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .feature-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        /* Saved Recipes */
+        .saved-section {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .saved-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .saved-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .saved-item:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        .saved-item-title {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .saved-item-delete {
+            padding: 4px 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+            opacity: 0;
+            transition: opacity 0.2s, color 0.2s;
+        }
+        
+        .saved-item:hover .saved-item-delete {
+            opacity: 1;
+        }
+        
+        .saved-item-delete:hover {
+            color: #ef4444;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .url-form {
+                flex-direction: column;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">📋</div>
+            <h1>JustRecipe</h1>
+            <p class="tagline">Just the recipe. That's it.</p>
+        </header>
+        
+        <main>
+            <div class="input-section">
+                <form class="url-form" id="recipeForm">
+                    <input 
+                        type="url" 
+                        class="url-input" 
+                        id="urlInput"
+                        placeholder="Paste recipe URL here..."
+                        required
+                    >
+                    <button type="submit" class="extract-btn" id="extractBtn">
+                        Extract
+                    </button>
+                </form>
+            </div>
+            
+            <div id="loadingState" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Extracting recipe...</p>
+            </div>
+            
+            <div id="recipeCard" style="display: none;">
+                <!-- Recipe will be rendered here -->
+            </div>
+            
+            <div id="emptyState" class="empty-state">
+                <div class="empty-icon">🍳</div>
+                <h2 class="empty-title">No more recipe blog hell</h2>
+                <p class="empty-text">
+                    Paste any recipe URL above and we'll extract just the ingredients and steps.
+                    <br>No ads. No life stories. No BS.
+                </p>
+                
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">✨</div>
+                        <div class="feature-title">Clean</div>
+                        <div class="feature-desc">Just ingredients & steps</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">⚡</div>
+                        <div class="feature-title">Fast</div>
+                        <div class="feature-desc">Instant extraction</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">📱</div>
+                        <div class="feature-title">Mobile</div>
+                        <div class="feature-desc">Use while cooking</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="savedSection" class="saved-section" style="display: none;">
+                <h3 class="saved-title">📚 Saved Recipes</h3>
+                <div class="saved-list" id="savedList">
+                    <!-- Saved recipes render here -->
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            Made by <a href="https://sidequestforge.com" target="_blank">SideQuest Forge</a>
+            <br>
+            Part of the anti-bloat movement 🚀
+        </footer>
+    </div>
+    
+    <script>
+        // State
+        let currentRecipe = null;
+        let savedRecipes = JSON.parse(localStorage.getItem('justrecipe_saved') || '[]');
+        let checkedIngredients = new Set();
+        let completedSteps = new Set();
+        
+        // DOM Elements
+        const form = document.getElementById('recipeForm');
+        const urlInput = document.getElementById('urlInput');
+        const extractBtn = document.getElementById('extractBtn');
+        const loadingState = document.getElementById('loadingState');
+        const recipeCard = document.getElementById('recipeCard');
+        const emptyState = document.getElementById('emptyState');
+        const savedSection = document.getElementById('savedSection');
+        const savedList = document.getElementById('savedList');
+        
+        // Initialize
+        renderSavedRecipes();
+        
+        // Form submit
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = urlInput.value.trim();
+            if (!url) return;
+            
+            await extractRecipe(url);
+        });
+        
+        // Extract recipe from URL
+        async function extractRecipe(url) {
+            showLoading(true);
+            checkedIngredients.clear();
+            completedSteps.clear();
+            
+            try {
+                // In production, this would call a backend API that:
+                // 1. Fetches the URL
+                // 2. Parses recipe schema.org JSON-LD
+                // 3. Falls back to OpenAI/Claude extraction
+                
+                // For demo, we'll simulate with sample data
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Demo recipe data - in production extracted from URL
+                currentRecipe = getDemoRecipe(url);
+                
+                renderRecipe(currentRecipe);
+                showLoading(false);
+                
+            } catch (error) {
+                console.error('Extraction failed:', error);
+                showLoading(false);
+                alert('Failed to extract recipe. Please try a different URL.');
+            }
+        }
+        
+        // Demo recipes
+        function getDemoRecipe(url) {
+            const recipes = [
+                {
+                    title: "Classic Chocolate Chip Cookies",
+                    source: url,
+                    prepTime: 15,
+                    cookTime: 12,
+                    servings: 24,
+                    ingredients: [
+                        "2¼ cups all-purpose flour",
+                        "1 tsp baking soda",
+                        "1 tsp salt",
+                        "1 cup (2 sticks) butter, softened",
+                        "¾ cup granulated sugar",
+                        "¾ cup packed brown sugar",
+                        "2 large eggs",
+                        "1 tsp vanilla extract",
+                        "2 cups chocolate chips"
+                    ],
+                    steps: [
+                        "Preheat oven to 375°F. Line baking sheets with parchment paper.",
+                        "In a bowl, whisk together flour, baking soda, and salt. Set aside.",
+                        "In a large bowl, beat butter and both sugars until light and fluffy, about 3 minutes.",
+                        "Beat in eggs one at a time, then add vanilla.",
+                        "Gradually mix in flour mixture until just combined.",
+                        "Fold in chocolate chips.",
+                        "Drop rounded tablespoons of dough onto prepared sheets, spacing 2 inches apart.",
+                        "Bake 9-11 minutes until golden brown but still soft in center.",
+                        "Cool on baking sheet for 5 minutes, then transfer to wire rack."
+                    ]
+                },
+                {
+                    title: "One-Pot Chicken Alfredo Pasta",
+                    source: url,
+                    prepTime: 10,
+                    cookTime: 25,
+                    servings: 4,
+                    ingredients: [
+                        "1 lb chicken breast, cubed",
+                        "12 oz fettuccine pasta",
+                        "4 cups chicken broth",
+                        "1 cup heavy cream",
+                        "2 cups shredded parmesan",
+                        "4 cloves garlic, minced",
+                        "2 tbsp olive oil",
+                        "Salt and pepper to taste",
+                        "Fresh parsley for garnish"
+                    ],
+                    steps: [
+                        "Season chicken with salt and pepper.",
+                        "Heat olive oil in a large pot over medium-high heat. Cook chicken until golden, about 5 minutes. Remove and set aside.",
+                        "Add garlic to pot, sauté 30 seconds until fragrant.",
+                        "Add broth and bring to a boil. Add pasta and cook according to package directions.",
+                        "When pasta is al dente, reduce heat and stir in cream.",
+                        "Add parmesan and stir until melted and sauce is creamy.",
+                        "Return chicken to pot and toss to combine.",
+                        "Season with salt and pepper. Garnish with parsley and serve."
+                    ]
+                },
+                {
+                    title: "Simple Greek Salad",
+                    source: url,
+                    prepTime: 15,
+                    cookTime: 0,
+                    servings: 4,
+                    ingredients: [
+                        "2 large cucumbers, chopped",
+                        "4 ripe tomatoes, wedged",
+                        "1 red onion, thinly sliced",
+                        "1 cup kalamata olives",
+                        "8 oz feta cheese, cubed",
+                        "¼ cup olive oil",
+                        "2 tbsp red wine vinegar",
+                        "1 tsp dried oregano",
+                        "Salt and pepper to taste"
+                    ],
+                    steps: [
+                        "Combine cucumbers, tomatoes, onion, and olives in a large bowl.",
+                        "Top with feta cheese cubes.",
+                        "Whisk together olive oil, vinegar, oregano, salt, and pepper.",
+                        "Drizzle dressing over salad just before serving.",
+                        "Toss gently and serve immediately."
+                    ]
+                }
+            ];
+            
+            return recipes[Math.floor(Math.random() * recipes.length)];
+        }
+        
+        // Render recipe
+        function renderRecipe(recipe) {
+            recipeCard.innerHTML = `
+                <div class="recipe-card">
+                    <div class="recipe-header">
+                        <h2 class="recipe-title">${recipe.title}</h2>
+                        <div class="recipe-meta">
+                            ${recipe.prepTime ? `<span class="meta-item"><span class="meta-icon">⏱️</span> Prep: ${recipe.prepTime}min</span>` : ''}
+                            ${recipe.cookTime ? `<span class="meta-item"><span class="meta-icon">🔥</span> Cook: ${recipe.cookTime}min</span>` : ''}
+                            ${recipe.servings ? `<span class="meta-item"><span class="meta-icon">🍽️</span> Serves: ${recipe.servings}</span>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3 class="section-title">📝 Ingredients</h3>
+                        <ul class="ingredients-list">
+                            ${recipe.ingredients.map((ing, i) => `
+                                <li class="ingredient-item ${checkedIngredients.has(i) ? 'checked' : ''}" data-index="${i}">
+                                    <div class="checkbox">
+                                        <span class="checkmark">✓</span>
+                                    </div>
+                                    <span class="ingredient-text">${ing}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="section">
+                        <h3 class="section-title">👨‍🍳 Steps</h3>
+                        <ol class="steps-list">
+                            ${recipe.steps.map((step, i) => `
+                                <li class="step-item ${completedSteps.has(i) ? 'completed' : ''}" data-index="${i}">
+                                    <div class="step-number">${i + 1}</div>
+                                    <span class="step-text">${step}</span>
+                                </li>
+                            `).join('')}
+                        </ol>
+                    </div>
+                    
+                    <div class="actions">
+                        <button class="action-btn" onclick="shareRecipe()">
+                            📤 Share
+                        </button>
+                        <button class="action-btn primary" onclick="saveRecipe()">
+                            💾 Save
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add click handlers for ingredients
+            recipeCard.querySelectorAll('.ingredient-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const index = parseInt(item.dataset.index);
+                    if (checkedIngredients.has(index)) {
+                        checkedIngredients.delete(index);
+                        item.classList.remove('checked');
+                    } else {
+                        checkedIngredients.add(index);
+                        item.classList.add('checked');
+                    }
+                });
+            });
+            
+            // Add click handlers for steps
+            recipeCard.querySelectorAll('.step-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const index = parseInt(item.dataset.index);
+                    if (completedSteps.has(index)) {
+                        completedSteps.delete(index);
+                        item.classList.remove('completed');
+                    } else {
+                        completedSteps.add(index);
+                        item.classList.add('completed');
+                    }
+                });
+            });
+            
+            recipeCard.style.display = 'block';
+            emptyState.style.display = 'none';
+        }
+        
+        // Show/hide loading
+        function showLoading(show) {
+            loadingState.style.display = show ? 'block' : 'none';
+            recipeCard.style.display = 'none';
+            emptyState.style.display = show ? 'none' : (currentRecipe ? 'none' : 'block');
+            extractBtn.disabled = show;
+            extractBtn.textContent = show ? 'Extracting...' : 'Extract';
+        }
+        
+        // Save recipe
+        function saveRecipe() {
+            if (!currentRecipe) return;
+            
+            // Check if already saved
+            if (savedRecipes.find(r => r.title === currentRecipe.title)) {
+                alert('Recipe already saved!');
+                return;
+            }
+            
+            // Limit for free tier
+            if (savedRecipes.length >= 5) {
+                if (!confirm('Free tier limited to 5 saved recipes.\n\nUpgrade to Pro ($2.99 one-time) for unlimited saves?\n\n[For demo: click OK to save anyway]')) {
+                    return;
+                }
+            }
+            
+            savedRecipes.push({...currentRecipe, savedAt: Date.now()});
+            localStorage.setItem('justrecipe_saved', JSON.stringify(savedRecipes));
+            renderSavedRecipes();
+            alert('Recipe saved! ✓');
+        }
+        
+        // Delete saved recipe
+        function deleteSavedRecipe(index) {
+            if (confirm('Delete this saved recipe?')) {
+                savedRecipes.splice(index, 1);
+                localStorage.setItem('justrecipe_saved', JSON.stringify(savedRecipes));
+                renderSavedRecipes();
+            }
+        }
+        
+        // Load saved recipe
+        function loadSavedRecipe(index) {
+            currentRecipe = savedRecipes[index];
+            checkedIngredients.clear();
+            completedSteps.clear();
+            renderRecipe(currentRecipe);
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        
+        // Render saved recipes
+        function renderSavedRecipes() {
+            if (savedRecipes.length === 0) {
+                savedSection.style.display = 'none';
+                return;
+            }
+            
+            savedSection.style.display = 'block';
+            savedList.innerHTML = savedRecipes.map((recipe, i) => `
+                <div class="saved-item" onclick="loadSavedRecipe(${i})">
+                    <span class="saved-item-title">${recipe.title}</span>
+                    <button class="saved-item-delete" onclick="event.stopPropagation(); deleteSavedRecipe(${i})">×</button>
+                </div>
+            `).join('');
+        }
+        
+        // Share recipe
+        function shareRecipe() {
+            if (!currentRecipe) return;
+            
+            const text = `📋 ${currentRecipe.title}
+
+🧾 Ingredients:
+${currentRecipe.ingredients.map(i => `• ${i}`).join('\n')}
+
+👨‍🍳 Steps:
+${currentRecipe.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+
+—
+Extracted with JustRecipe
+justrecipe.app`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: currentRecipe.title,
+                    text: text
+                });
+            } else {
+                navigator.clipboard.writeText(text);
+                alert('Recipe copied to clipboard!');
+            }
+        }
+    </script>
+</body>
+</html>
